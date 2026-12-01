@@ -1,4 +1,4 @@
-/* LGC Chatbot v4 (FAQ + AI + form bao gia) - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v4.1 (FAQ + AI + form bao gia; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -20,7 +20,7 @@
   var FAQ = [
     { q: "Báo giá sản phẩm", k: ["bao gia", "gia", "bao nhieu", "gia ca", "chi phi"], cta: 1, quote: 1,
       a: "Để nhận báo giá nhanh, bạn vui lòng cho biết <b>tên/mã sản phẩm, hãng và số lượng</b>. Bạn có thể gửi yêu cầu ngay bên dưới, gọi hotline hoặc nhắn Zalo. Giá phụ thuộc vào model và số lượng nên bên mình báo giá theo từng yêu cầu." },
-    { q: "Sản phẩm chính hãng?", k: ["chinh hang", "hang that", "hang gia", "co that", "nguon goc", "xuat xu", "nhap khau", "co co cq", "co/cq", "cocq"],
+    { q: "Sản phẩm chính hãng?", k: ["chinh hang", "hang that", "hang gia", "hang nhai", "nhai", "fake", "hang dung", "co that", "nguon goc", "xuat xu", "nhap khau", "co co cq", "co/cq", "cocq"],
       a: "Sản phẩm bên mình là hàng <b>chính hãng, nhập khẩu</b>, có chứng từ đi kèm. Bạn có thể liên hệ để được tư vấn về giấy tờ cho từng đơn hàng cụ thể." },
     { q: "Giao hàng toàn quốc", k: ["giao hang", "van chuyen", "ship", "toan quoc", "thoi gian giao", "nhan hang", "gui hang"], cta: 1,
       a: "Bên mình <b>giao hàng toàn quốc</b>. Thời gian và phí vận chuyển tuỳ theo địa chỉ nhận và sản phẩm, vui lòng cho biết địa chỉ khi liên hệ để được báo cụ thể." },
@@ -30,23 +30,63 @@
       a: "Bên mình hỗ trợ thanh toán linh hoạt và có thể xuất hóa đơn cho doanh nghiệp. Chi tiết hình thức thanh toán, công nợ vui lòng trao đổi trực tiếp với nhân viên kinh doanh qua <b>" + PHONE_FMT + "</b>." },
     { q: "Tư vấn chọn sản phẩm", k: ["tu van", "chon", "phu hop", "thay the", "tuong duong", "bien tan", "plc", "hmi", "thuy luc", "may bom", "van cong nghiep", "thiet bi", "san pham"], cta: 1,
       a: "Bên mình cung cấp <b>biến tần, PLC, HMI, thiết bị thủy lực, máy bơm, van công nghiệp</b>. Bạn gửi mã sản phẩm đang dùng hoặc thông số cần thiết (điện áp, dòng điện, ứng dụng), kỹ thuật bên mình sẽ tư vấn model phù hợp hoặc tương đương." },
-    { q: "Địa chỉ / Liên hệ", k: ["dia chi", "o dau", "lien he", "so dien thoai", "sdt", "hotline", "zalo", "email", "gio lam", "mo cua", "van phong"], cta: 1,
+    { q: "Địa chỉ / Liên hệ", k: ["dia chi", "o dau", "lien he", "so dien thoai", "sdt", "hotline", "zalo", "email", "van phong"], cta: 1,
       a: "<b>Công ty TNHH Thiết Bị Công Nghệ Lê Gia</b> (Lê Gia Techco)<br>📍 16A/11/2G Nguyễn Tuyển, P. Bình Trưng Tây, TP. Thủ Đức, TP. Hồ Chí Minh<br>✉️ legiatechco.info@gmail.com<br>🕖 Thứ 2 – Thứ 7, 7:30 – 17:30" }
   ];
-  var FALLBACK = { a: "Cảm ơn bạn. Câu hỏi này cần nhân viên hỗ trợ trực tiếp, bạn vui lòng liên hệ để được tư vấn nhanh nhất.", cta: 1, topic: "fallback" };
+  /* Cac muc bo sung: khong hien thanh chip, chi dung de tra loi khi khop tu khoa */
+  var EXTRA = [
+    { k: ["gio lam viec", "gio lam", "lam viec", "chu nhat", "thu bay", "thu 7", "may gio", "dong cua", "mo cua", "ngay le", "nghi le", "nghi tet", "tet"], cta: 1,
+      a: "Bên mình làm việc <b>Thứ 2 – Thứ 7, 7:30 – 17:30</b>. Chủ nhật không nằm trong lịch làm việc thông thường. Ngoài giờ bạn vẫn có thể nhắn Zalo hoặc gửi yêu cầu, nhân viên sẽ phản hồi khi làm việc trở lại. Lịch nghỉ lễ, Tết vui lòng hỏi nhân viên qua hotline <b>" + PHONE_FMT + "</b>." },
+    { k: ["tra gop", "tra cham", "dat coc", "tam ung", "thanh toan truoc", "cod"], cta: 1,
+      a: "Hình thức thanh toán (chuyển khoản, công nợ, đặt cọc...) được trao đổi theo từng đơn hàng. Về <b>trả góp / đặt cọc / thanh toán từng phần</b>, bạn vui lòng liên hệ nhân viên kinh doanh qua <b>" + PHONE_FMT + "</b> để được xác nhận chính xác." },
+    { k: ["thi cong", "lap dat", "cong trinh", "bao tri", "bao duong", "cai dat", "trien khai"], cta: 1,
+      a: "Bên mình có hạng mục <b>thi công – công trình</b>, bạn có thể xem hình ảnh tại <a href='https://legiatechco.com/thuvienanh'>Thi công - Công trình</a>. Nếu cần lắp đặt, bảo trì cho hệ thống cụ thể, bạn gửi mô tả nhu cầu để nhân viên kỹ thuật trao đổi và báo phương án." },
+    { k: ["ban le", "mua le", "mua 1 cai", "mua it", "dai ly", "chiet khau", "ban si", "mua si", "so luong lon", "nha phan phoi", "hop tac", "mua nhieu"], cta: 1, quote: 1,
+      a: "Chính sách <b>bán lẻ, chiết khấu theo số lượng và đại lý</b> tùy từng dòng sản phẩm. Bạn gửi yêu cầu báo giá kèm số lượng dự kiến hoặc gọi hotline, nhân viên kinh doanh sẽ trao đổi mức giá và điều kiện hợp tác phù hợp." },
+    { k: ["hang cu", "da qua su dung", "da su dung", "hang da dung", "like new", "hang moi", "moi 100", "new 100", "tinh trang hang", "con hang khong", "con hang", "ton kho", "co san"], cta: 1, quote: 1,
+      a: "Tình trạng hàng (mới/tồn kho) phụ thuộc từng <b>model cụ thể</b>. Bên mình cung cấp hàng chính hãng, nhập khẩu, có chứng từ. Bạn gửi mã sản phẩm và số lượng, nhân viên sẽ kiểm tra tồn kho và báo lại." },
+    { k: ["gap nhan vien", "nhan vien", "tu van vien", "goi lai", "nguoi that", "gap nguoi", "kinh doanh", "ky thuat vien", "sale", "lien lac"], cta: 1, quote: 1,
+      a: "Mình kết nối bạn với nhân viên nhé: bạn có thể <b>gọi hotline " + PHONE_FMT + "</b>, nhắn Zalo hoặc để lại tên và số điện thoại ở form bên dưới để nhân viên gọi lại." }
+  ];
+  var CODE = { cta: 1, quote: 1, topic: "code",
+    a: "Mình đã ghi nhận mã sản phẩm bạn hỏi. Để kiểm tra <b>giá, tồn kho và hàng tương đương</b>, bạn gửi yêu cầu kèm hãng và số lượng ở form bên dưới, hoặc gọi hotline <b>" + PHONE_FMT + "</b>." };
+  var OVERSEAS = { cta: 1, topic: "overseas",
+    a: "Hiện bên mình giao hàng <b>toàn quốc (trong Việt Nam)</b>. Với đơn hàng đi nước ngoài, mình chưa thể xác nhận ngay, bạn vui lòng liên hệ nhân viên qua <b>" + PHONE_FMT + "</b> hoặc email legiatechco.info@gmail.com để được tư vấn." };
+  var OFFTOPIC = { topic: "offtopic",
+    a: "Mình là trợ lý của Lê Gia Techco nên chỉ hỗ trợ được về <b>thiết bị công nghiệp</b> (biến tần, PLC, HMI, thủy lực, máy bơm, van), báo giá, giao hàng, bảo hành. Bạn cần hỗ trợ nội dung nào trong số này không?" };
+  var THANKS = { topic: "thanks",
+    a: "Rất vui được hỗ trợ bạn! Nếu cần thêm thông tin hoặc báo giá, bạn cứ nhắn tiếp nhé." };
+  var EN = { cta: 1, topic: "english",
+    a: "Thank you for your message. <b>Lê Gia Techco</b> imports and distributes genuine industrial equipment (inverters, PLC, HMI, hydraulics, pumps, valves) in Vietnam. For quotes, availability or international orders, please contact us via Zalo/phone <b>" + PHONE_FMT + "</b> or email legiatechco.info@gmail.com (Mon–Sat, 7:30–17:30, GMT+7)." };
+  var FALLBACK = { a: "Mình chưa có sẵn thông tin cho câu hỏi này. Bạn vui lòng liên hệ nhân viên để được hỗ trợ chính xác và nhanh nhất, hoặc chọn một chủ đề bên dưới.", cta: 1, topic: "fallback" };
   var HELLO = { a: "Xin chào! Bạn cần hỗ trợ về báo giá, giao hàng, bảo hành hay tư vấn sản phẩm? Bạn có thể chọn nhanh bên dưới hoặc nhập câu hỏi.", topic: "hello" };
 
+  var OVERSEAS_K = ["nuoc ngoai", "quoc te", "xuat khau", "campuchia", "cambodia", "thai lan", "singapore", "malaysia", "indonesia", "philippines", "dai loan", "han quoc", "nhat ban", "trung quoc", "abroad", "overseas", "international", "export"];
+  var OFFTOPIC_K = ["thoi tiet", "bong da", "xo so", "chung khoan", "bitcoin", "tin tuc", "nau an", "phim", "tinh yeu", "weather", "football", "joke", "ke chuyen"];
+  var THANKS_K = ["cam on", "thanks", "thank you", "thank", "tks", "ok cam on"];
+  function hasAny(t, list) {
+    for (var i = 0; i < list.length; i++) { var w = list[i]; if (t.indexOf(" " + w + " ") > -1 || (w.length > 4 && t.indexOf(w) > -1)) return true; }
+    return false;
+  }
+  function looksEnglish(raw) {
+    return !/[^\x00-\x7f]/.test(raw) && /\b(the|you|your|does|are|could|please|how|what|where|which|have|want|need|buy|thanks|thank|hello|ship to)\b/i.test(raw);
+  }
   function norm(s) {
     return String(s).toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9\/ ]/g, " ").replace(/\s+/g, " ").trim();
   }
   function answer(text) {
-    var t = " " + norm(text) + " ", best = null, score = 0;
-    if (/^ ?(xin chao|chao|hello|hi|alo|helo)( |$)/.test(t) && t.trim().split(" ").length <= 4) return HELLO;
-    FAQ.forEach(function (f) {
+    var t = " " + norm(text) + " ", best = null, score = 0, words = t.trim().split(" ").length;
+    if (/^ ?(xin chao|chao|hello|hi|alo|helo)( |$)/.test(t) && words <= 4) return HELLO;
+    if (hasAny(t, THANKS_K) && words <= 5) return THANKS;
+    if (hasAny(t, OVERSEAS_K)) return looksEnglish(String(text)) ? EN : OVERSEAS;
+    if (hasAny(t, OFFTOPIC_K)) return OFFTOPIC;
+    if (/(^|[^a-z0-9])[a-z]{1,6}-?\d{2,}[a-z0-9\-]*/i.test(String(text))) return CODE;
+    FAQ.concat(EXTRA).forEach(function (f) {
       var s = 0;
       f.k.forEach(function (w) { if (t.indexOf(" " + w + " ") > -1 || (w.length > 4 && t.indexOf(w) > -1)) s += w.length; });
       if (s > score) { score = s; best = f; }
     });
+    if (!best && looksEnglish(String(text))) return EN;
     return best || FALLBACK;
   }
   function isOnline() {
@@ -263,7 +303,8 @@
         hist.push({ role: "assistant", content: String(d.reply).slice(0, 500) });
         track("lgc_chat_message", { topic: "ai" });
         if (/0904|zalo|hotline|liên hệ/i.test(d.reply)) addCTA();
-        if (answer(text) === FAQ[0]) showQuoteBtn();
+        var local = answer(text);
+        if (local === FAQ[0] || local.quote) showQuoteBtn();
         chips(pick3());
         setBusy(false);
       })
