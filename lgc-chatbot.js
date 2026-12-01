@@ -54,7 +54,7 @@
   }
 
   var ICON_CHAT = "<svg viewBox='0 0 24 24' width='28' height='28' fill='#fff' aria-hidden='true'><path d='M12 3C6.5 3 2 6.9 2 11.7c0 2.6 1.3 4.9 3.4 6.5L4.7 21l3.4-1.8c1.2.4 2.4.5 3.9.5 5.5 0 10-3.9 10-8.7S17.5 3 12 3z'/><circle cx='8' cy='11.7' r='1.3' fill='" + BLUE + "'/><circle cx='12' cy='11.7' r='1.3' fill='" + BLUE + "'/><circle cx='16' cy='11.7' r='1.3' fill='" + BLUE + "'/></svg>";
-  var ICON_SEND = "<svg viewBox='0 0 24 24' width='20' height='20' fill='#fff' aria-hidden='true'><path d='M3.4 20.4l17.5-7.5a1 1 0 000-1.8L3.4 3.6a1 1 0 00-1.4 1.2L4 11l9 1-9 1-2 6.2a1 1 0 001.4 1.2z'/></svg>";
+  var ICON_SEND = "<svg viewBox='0 0 24 24' width='20' height='20' style='flex:none;min-width:20px' fill='#fff' aria-hidden='true'><path d='M3.4 20.4l17.5-7.5a1 1 0 000-1.8L3.4 3.6a1 1 0 00-1.4 1.2L4 11l9 1-9 1-2 6.2a1 1 0 001.4 1.2z'/></svg>";
 
   var css = [
     ".lgc-root,.lgc-root *{box-sizing:border-box}",
