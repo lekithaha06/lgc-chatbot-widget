@@ -1,4 +1,4 @@
-/* LGC FAQ Chatbot - Thiet Bi Cong Nghiep Le Gia (legiatechco.com) */
+/* LGC FAQ Chatbot - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -14,10 +14,10 @@
       a: "Sản phẩm được bảo hành theo chính sách của từng hãng/từng dòng sản phẩm. Vui lòng liên hệ hotline <b>" + PHONE_FMT + "</b> để biết thời hạn bảo hành và điều kiện đổi trả của sản phẩm bạn quan tâm." },
     { q: "Thanh toán", k: ["thanh toan", "chuyen khoan", "tien mat", "hoa don", "vat", "xuat hoa don", "cong no"],
       a: "Bên mình hỗ trợ thanh toán linh hoạt và có thể xuất hóa đơn cho doanh nghiệp. Chi tiết hình thức thanh toán, công nợ vui lòng trao đổi trực tiếp với nhân viên kinh doanh qua <b>" + PHONE_FMT + "</b>." },
-    { q: "Tư vấn chọn sản phẩm", k: ["tu van", "chon", "phu hop", "thay the", "tuong duong", "ro le", "relay", "contactor", "thiet bi"],
-      a: "Bên mình chuyên <b>thiết bị công nghiệp</b> (rơ le và các thiết bị điện, tự động hóa). Bạn gửi mã sản phẩm đang dùng hoặc thông số cần thiết (điện áp, dòng điện, ứng dụng), kỹ thuật bên mình sẽ tư vấn model phù hợp hoặc tương đương." },
+    { q: "Tư vấn chọn sản phẩm", k: ["tu van", "chon", "phu hop", "thay the", "tuong duong", "bien tan", "plc", "hmi", "thuy luc", "may bom", "van cong nghiep", "thiet bi", "san pham"],
+      a: "Bên mình cung cấp <b>biến tần, PLC, HMI, thiết bị thủy lực, máy bơm, van công nghiệp</b>. Bạn gửi mã sản phẩm đang dùng hoặc thông số cần thiết (điện áp, dòng điện, ứng dụng), kỹ thuật bên mình sẽ tư vấn model phù hợp hoặc tương đương." },
     { q: "Địa chỉ / Liên hệ", k: ["dia chi", "o dau", "lien he", "so dien thoai", "sdt", "hotline", "zalo", "email", "gio lam", "mo cua", "van phong"],
-      a: "<b>Thiết Bị Công Nghiệp Lê Gia</b> (Công ty TNHH Thiết Bị Công Nghệ Lê Gia)<br>Địa chỉ: Số 16A/11/2G Nguyễn Tuyến, P. Bình Trưng, TP. Hồ Chí Minh<br>Hotline: <a href='tel:" + PHONE + "'>" + PHONE_FMT + "</a><br>Zalo: <a href='" + ZALO + "' target='_blank' rel='noopener'>Nhắn Zalo</a>" }
+      a: "<b>Công ty TNHH Thiết Bị Công Nghệ Lê Gia</b> (Lê Gia Techco)<br>Địa chỉ: 16A/11/2G Nguyễn Tuyển, P. Bình Trưng Tây, TP. Thủ Đức, TP. Hồ Chí Minh<br>Email: legiatechco.info@gmail.com<br>Hotline: <a href='tel:" + PHONE + "'>" + PHONE_FMT + "</a><br>Zalo: <a href='" + ZALO + "' target='_blank' rel='noopener'>Nhắn Zalo</a>" }
   ];
   var FALLBACK = "Cảm ơn bạn. Câu hỏi này cần nhân viên hỗ trợ trực tiếp. Bạn vui lòng gọi <a href='tel:" + PHONE + "'><b>" + PHONE_FMT + "</b></a> hoặc <a href='" + ZALO + "' target='_blank' rel='noopener'>nhắn Zalo</a> để được tư vấn nhanh nhất.";
 
@@ -69,7 +69,7 @@
     w.classList.toggle("o");
     if (w.classList.contains("o") && !opened) {
       opened = true;
-      add("Xin chào! Mình là trợ lý của <b>Thiết Bị Công Nghiệp Lê Gia</b>. Bạn cần hỗ trợ về báo giá, giao hàng, bảo hành hay tư vấn sản phẩm?", "bot");
+      add("Xin chào! Mình là trợ lý của <b>Lê Gia Techco</b>. Bạn cần hỗ trợ về báo giá, giao hàng, bảo hành hay tư vấn sản phẩm?", "bot");
     }
   }
   btn.onclick = toggle; box.querySelector(".lgc-h span").onclick = toggle;
