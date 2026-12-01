@@ -1,4 +1,4 @@
-/* LGC Chatbot v3 (FAQ + AI) - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v4 (FAQ + AI + form bao gia) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -6,6 +6,8 @@
   var PHONE = "0904933148", PHONE_FMT = "0904 933 148", ZALO = "https://zalo.me/" + PHONE;
   var NAVY = "#002f98", BLUE = "#0b5ed7";
   var API = "https://lgc-chat.kietle17072006.workers.dev/";
+  var QUOTE = API + "quote";
+  var LOGO = "https://legiatechco.com/logo/2788/Logo.png";
   var hist = [], busy = false, rot = 0;
 
   function track(name, params) {
@@ -16,8 +18,8 @@
   var CTA = "<div class='lgc-act'><a class='lgc-call' href='tel:" + PHONE + "'>📞 Gọi " + PHONE_FMT + "</a><a class='lgc-zalo' href='" + ZALO + "' target='_blank' rel='noopener'>Chat Zalo</a></div>";
 
   var FAQ = [
-    { q: "Báo giá sản phẩm", k: ["bao gia", "gia", "bao nhieu", "gia ca", "chi phi"], cta: 1,
-      a: "Để nhận báo giá nhanh, bạn vui lòng cho biết <b>tên/mã sản phẩm, hãng và số lượng</b>. Bạn có thể gọi hotline, nhắn Zalo hoặc điền form báo giá trên website. Giá phụ thuộc vào model và số lượng nên bên mình báo giá theo từng yêu cầu." },
+    { q: "Báo giá sản phẩm", k: ["bao gia", "gia", "bao nhieu", "gia ca", "chi phi"], cta: 1, quote: 1,
+      a: "Để nhận báo giá nhanh, bạn vui lòng cho biết <b>tên/mã sản phẩm, hãng và số lượng</b>. Bạn có thể gửi yêu cầu ngay bên dưới, gọi hotline hoặc nhắn Zalo. Giá phụ thuộc vào model và số lượng nên bên mình báo giá theo từng yêu cầu." },
     { q: "Sản phẩm chính hãng?", k: ["chinh hang", "hang that", "hang gia", "co that", "nguon goc", "xuat xu", "nhap khau", "co co cq", "co/cq", "cocq"],
       a: "Sản phẩm bên mình là hàng <b>chính hãng, nhập khẩu</b>, có chứng từ đi kèm. Bạn có thể liên hệ để được tư vấn về giấy tờ cho từng đơn hàng cụ thể." },
     { q: "Giao hàng toàn quốc", k: ["giao hang", "van chuyen", "ship", "toan quoc", "thoi gian giao", "nhan hang", "gui hang"], cta: 1,
@@ -72,7 +74,8 @@
     ".lgc-w.o{display:flex;animation:lgcin .25s ease-out}",
     "@keyframes lgcin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}",
     ".lgc-h{background:linear-gradient(135deg," + NAVY + "," + BLUE + ");color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}",
-    ".lgc-av img{position:absolute;width:132px;height:47.5px;max-width:none;left:-43px;top:5px}.lgc-av{width:46px;height:46px;position:relative;overflow:hidden;border-radius:50%;background:#fff;color:" + NAVY + ";font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}",
+    ".lgc-av{width:46px;height:46px;position:relative;overflow:hidden;border-radius:50%;background:#fff;flex:none}",
+    ".lgc-av img{position:absolute;width:132px;height:47.5px;max-width:none;left:-43px;top:5px}",
     ".lgc-ht{flex:1;min-width:0}.lgc-ht strong{display:block;font-size:15px;line-height:1.2}",
     ".lgc-st{font-size:12px;opacity:.95;display:flex;align-items:center;gap:6px;margin-top:2px}.lgc-st:before{content:'';width:8px;height:8px;border-radius:50%;background:#9ca3af}.lgc-st.on:before{background:#22c55e}",
     ".lgc-x{background:rgba(255,255,255,.18);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}.lgc-x:hover{background:rgba(255,255,255,.32)}",
@@ -85,6 +88,17 @@
     "@keyframes lgcb{0%,60%,100%{transform:translateY(0);opacity:.5}30%{transform:translateY(-4px);opacity:1}}",
     ".lgc-act{display:flex;gap:8px;margin:0 0 10px;flex-wrap:wrap}.lgc-act a{flex:1;min-width:120px;text-align:center;text-decoration:none;padding:9px 10px;border-radius:10px;font-weight:600;font-size:13px}",
     ".lgc-act .lgc-call{background:#16a34a;color:#fff}.lgc-act .lgc-zalo{background:#0068ff;color:#fff}.lgc-act a:hover{filter:brightness(1.08)}",
+    ".lgc-qbtn{display:block;width:100%;margin:0 0 10px;border:0;border-radius:10px;background:" + NAVY + ";color:#fff;font-weight:600;font-size:14px;font-family:inherit;padding:11px 12px;cursor:pointer}.lgc-qbtn:hover{filter:brightness(1.15)}",
+    ".lgc-q{background:#fff;border:1px solid #e3e9f3;border-radius:14px;padding:12px;margin:0 0 10px;animation:lgcin .25s}",
+    ".lgc-q .tt{font-weight:700;color:" + NAVY + ";font-size:15px}.lgc-q .sub{font-size:12px;color:#6b7280;margin-bottom:2px}",
+    ".lgc-q label{display:block;font-size:12px;font-weight:600;color:#374151;margin:9px 0 3px}",
+    ".lgc-q input,.lgc-q textarea{width:100%;border:1px solid #d5deec;border-radius:10px;padding:8px 10px;font-size:14px;font-family:inherit;background:#f9fbfe;color:#1f2937;outline:0}",
+    ".lgc-q input:focus,.lgc-q textarea:focus{border-color:" + BLUE + ";background:#fff}",
+    ".lgc-q textarea{resize:none;height:54px}",
+    ".lgc-q .hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}",
+    ".lgc-q .err{display:none;color:#b91c1c;font-size:12px;margin-top:8px}",
+    ".lgc-q button{display:block;width:100%;margin-top:10px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600;font-size:14px;font-family:inherit;padding:10px;cursor:pointer}.lgc-q button:hover{background:" + NAVY + "}.lgc-q button:disabled{opacity:.6;cursor:default}",
+    ".lgc-q .pv{font-size:11px;color:#9ca3af;text-align:center;margin-top:6px}",
     ".lgc-chips{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}",
     ".lgc-chips button{border:1px solid " + BLUE + ";background:#fff;color:" + BLUE + ";border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit}",
     ".lgc-chips button:hover{background:" + BLUE + ";color:#fff}",
@@ -92,7 +106,7 @@
     ".lgc-f input{flex:1;min-width:0;border:1px solid #d5deec;border-radius:20px;padding:10px 14px;font-size:14px;outline:0;font-family:inherit;background:#f9fbfe;color:#1f2937}.lgc-f input:disabled{opacity:.6}.lgc-f input:focus{border-color:" + BLUE + ";background:#fff}",
     ".lgc-f button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:" + BLUE + ";cursor:pointer;display:flex;align-items:center;justify-content:center}.lgc-f button:hover{background:" + NAVY + "}",
     ".lgc-ft{text-align:center;font-size:11px;color:#9ca3af;padding:0 0 8px;background:#fff}",
-    "@media (max-width:480px){.lgc-w{right:0;left:0;bottom:0;width:100%;max-width:none;height:88vh;max-height:none;border-radius:16px 16px 0 0}.lgc-b{right:14px;bottom:14px}.lgc-tip{right:84px;bottom:24px}.lgc-root.open .lgc-b{display:none}}",
+    "@media (max-width:480px){.lgc-w{right:0;left:0;bottom:0;width:100%;max-width:none;height:88vh;max-height:none;border-radius:16px 16px 0 0}.lgc-b{right:14px;bottom:14px}.lgc-tip{right:84px;bottom:24px}.lgc-root.open .lgc-b{display:none}.lgc-q input,.lgc-q textarea{font-size:16px}}",
     "@media (prefers-reduced-motion:reduce){.lgc-root *{animation:none!important;transition:none!important}}"
   ].join("");
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -102,7 +116,7 @@
     "<button class='lgc-b pulse' aria-label='Mở chat hỗ trợ'>" + ICON_CHAT + "<span class='lgc-dot'></span></button>" +
     "<div class='lgc-tip'>Cần <b>báo giá nhanh</b>? Chat với Lê Gia Techco ngay<i>×</i></div>" +
     "<div class='lgc-w' role='dialog' aria-label='Chat hỗ trợ Lê Gia Techco'>" +
-      "<div class='lgc-h'><div class='lgc-av'><img src='https://legiatechco.com/logo/2788/Logo.png' alt='Lê Gia Techco'></div><div class='lgc-ht'><strong>Lê Gia Techco</strong><div class='lgc-st'></div></div><button class='lgc-x' aria-label='Đóng chat'>×</button></div>" +
+      "<div class='lgc-h'><div class='lgc-av'><img src='" + LOGO + "' alt='Lê Gia Techco'></div><div class='lgc-ht'><strong>Lê Gia Techco</strong><div class='lgc-st'></div></div><button class='lgc-x' aria-label='Đóng chat'>×</button></div>" +
       "<div class='lgc-m' aria-live='polite'></div>" +
       "<form class='lgc-f'><input type='text' placeholder='Nhập câu hỏi của bạn...' maxlength='200' aria-label='Nhập câu hỏi'><button type='submit' aria-label='Gửi'>" + ICON_SEND + "</button></form>" +
       "<div class='lgc-ft'>Hotline " + PHONE_FMT + " · T2–T7, 7:30–17:30</div>" +
@@ -125,6 +139,7 @@
     if (raw) d.textContent = html; else d.innerHTML = html;
     m.appendChild(d); scroll(); return d;
   }
+  function addCTA() { var c = document.createElement("div"); c.innerHTML = CTA; m.appendChild(c.firstChild); }
   function clearChips() { var c = m.querySelectorAll(".lgc-chips"); for (var i = 0; i < c.length; i++) c[i].parentNode.removeChild(c[i]); }
   function chips(list) {
     var box = document.createElement("div"); box.className = "lgc-chips";
@@ -152,13 +167,77 @@
   }
   function pick3() { var out = []; for (var i = 0; i < 3; i++) out.push(FAQ[(rot + i) % FAQ.length]); rot = (rot + 3) % FAQ.length; return out; }
   function setBusy(v) { busy = v; inp.disabled = v; if (!v && window.innerWidth > 480) inp.focus(); }
+
+  /* ---------- Form bao gia ---------- */
+  function showQuoteBtn() {
+    var old = m.querySelectorAll(".lgc-qbtn");
+    for (var i = 0; i < old.length; i++) old[i].parentNode.removeChild(old[i]);
+    if (m.querySelector(".lgc-q")) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "lgc-qbtn"; b.textContent = "📝 Gửi yêu cầu báo giá";
+    b.onclick = function () { track("lgc_quote_open"); if (b.parentNode) b.parentNode.removeChild(b); quoteForm(); };
+    m.appendChild(b); scroll();
+  }
+  function quoteForm() {
+    var ex = m.querySelector(".lgc-q");
+    if (ex) { m.scrollTop = ex.offsetTop - 8; return; }
+    var d = document.createElement("form"); d.className = "lgc-q"; d.setAttribute("novalidate", "");
+    d.innerHTML =
+      "<div class='tt'>Yêu cầu báo giá</div><div class='sub'>Nhân viên sẽ liên hệ lại để báo giá cho bạn.</div>" +
+      "<label for='lgcq-n'>Họ tên *</label><input id='lgcq-n' name='name' type='text' maxlength='80' autocomplete='name'>" +
+      "<label for='lgcq-p'>Số điện thoại *</label><input id='lgcq-p' name='phone' type='tel' inputmode='tel' maxlength='20' autocomplete='tel'>" +
+      "<label for='lgcq-s'>Tên / mã sản phẩm, hãng *</label><input id='lgcq-s' name='product' type='text' maxlength='200'>" +
+      "<label for='lgcq-q'>Số lượng</label><input id='lgcq-q' name='qty' type='text' maxlength='40' placeholder='VD: 2 cái'>" +
+      "<label for='lgcq-t'>Ghi chú (không bắt buộc)</label><textarea id='lgcq-t' name='note' maxlength='400'></textarea>" +
+      "<input class='hp' name='website' type='text' tabindex='-1' autocomplete='off' aria-hidden='true'>" +
+      "<div class='err' role='alert'></div><button type='submit'>Gửi yêu cầu</button><div class='pv'>Thông tin chỉ dùng để liên hệ báo giá.</div>";
+    m.appendChild(d);
+    m.scrollTop = d.offsetTop - 8;
+    if (window.innerWidth > 480) { var first = d.querySelector("input"); if (first) first.focus(); }
+
+    function g(n) { var el = d.elements.namedItem(n); return el ? String(el.value).trim() : ""; }
+    var err = d.querySelector(".err"), sb = d.querySelector("button");
+    function bad(t) { err.textContent = t; err.style.display = "block"; }
+    function fail(t) { bad(t); sb.disabled = false; sb.textContent = "Gửi yêu cầu"; }
+    function sent(v) {
+      if (d.parentNode) d.parentNode.removeChild(d);
+      add("✅ Đã gửi yêu cầu báo giá cho <b>" + esc(v.product) + "</b>. Nhân viên Lê Gia Techco sẽ liên hệ bạn qua số <b>" + esc(v.phone) + "</b> trong giờ làm việc (T2–T7, 7:30–17:30). Cần gấp, bạn gọi hotline hoặc nhắn Zalo nhé.", "bot");
+      addCTA();
+      track("lgc_quote_submit");
+      chips(pick3());
+    }
+    d.onsubmit = function (e) {
+      e.preventDefault();
+      if (g("website")) { if (d.parentNode) d.parentNode.removeChild(d); return; }
+      var v = { name: g("name"), phone: g("phone"), product: g("product"), qty: g("qty"), note: g("note") };
+      if (!v.name) return bad("Vui lòng nhập họ tên.");
+      if (!/^(\+?84|0)\d{8,10}$/.test(v.phone.replace(/[\s.\-]/g, ""))) return bad("Số điện thoại chưa đúng, vui lòng kiểm tra lại.");
+      if (!v.product) return bad("Vui lòng cho biết tên hoặc mã sản phẩm.");
+      err.style.display = "none"; sb.disabled = true; sb.textContent = "Đang gửi...";
+      var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+      var generic = "Chưa gửi được yêu cầu. Bạn vui lòng thử lại hoặc gọi hotline " + PHONE_FMT + ".";
+      fetch(QUOTE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v), signal: ctrl ? ctrl.signal : undefined })
+        .then(function (r) {
+          return r.json().then(function (j) { return { s: r.status, ok: !!(r.ok && j && j.ok) }; }, function () { return { s: r.status, ok: false }; });
+        })
+        .then(function (res) {
+          clearTimeout(timer);
+          if (res.ok) sent(v);
+          else fail(res.s === 429 ? "Bạn đã gửi nhiều yêu cầu liên tiếp. Vui lòng thử lại sau ít phút hoặc gọi hotline " + PHONE_FMT + "." : generic);
+        })
+        .catch(function () { clearTimeout(timer); fail(generic); });
+    };
+  }
+  /* ---------------------------------- */
+
   function botSay(item) {
     var ty = typing();
     setTimeout(function () {
       m.removeChild(ty);
       add(item.a, "bot");
       hist.push({ role: "assistant", content: plain(item.a) });
-      if (item.cta) { var c = document.createElement("div"); c.innerHTML = CTA; m.appendChild(c.firstChild); }
+      if (item.cta) addCTA();
+      if (item.quote) showQuoteBtn();
       chips(suggest(FAQ.indexOf(item) > -1 ? item : null));
       setBusy(false);
     }, 550);
@@ -183,7 +262,8 @@
         add(fmtAI(d.reply), "bot");
         hist.push({ role: "assistant", content: String(d.reply).slice(0, 500) });
         track("lgc_chat_message", { topic: "ai" });
-        if (/0904|zalo|hotline|liên hệ/i.test(d.reply)) { var c = document.createElement("div"); c.innerHTML = CTA; m.appendChild(c.firstChild); }
+        if (/0904|zalo|hotline|liên hệ/i.test(d.reply)) addCTA();
+        if (answer(text) === FAQ[0]) showQuoteBtn();
         chips(pick3());
         setBusy(false);
       })
