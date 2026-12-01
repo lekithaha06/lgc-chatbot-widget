@@ -1,10 +1,12 @@
-/* LGC FAQ Chatbot v2 - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v3 (FAQ + AI) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
 
   var PHONE = "0904933148", PHONE_FMT = "0904 933 148", ZALO = "https://zalo.me/" + PHONE;
   var NAVY = "#002f98", BLUE = "#0b5ed7";
+  var API = "https://lgc-chat.kietle17072006.workers.dev/";
+  var hist = [], busy = false, rot = 0;
 
   function track(name, params) {
     try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
@@ -87,7 +89,7 @@
     ".lgc-chips button{border:1px solid " + BLUE + ";background:#fff;color:" + BLUE + ";border-radius:16px;padding:6px 12px;font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit}",
     ".lgc-chips button:hover{background:" + BLUE + ";color:#fff}",
     ".lgc-f{display:flex;align-items:center;gap:8px;padding:10px 12px;border-top:1px solid #e3e9f3;background:#fff}",
-    ".lgc-f input{flex:1;min-width:0;border:1px solid #d5deec;border-radius:20px;padding:10px 14px;font-size:14px;outline:0;font-family:inherit;background:#f9fbfe;color:#1f2937}.lgc-f input:focus{border-color:" + BLUE + ";background:#fff}",
+    ".lgc-f input{flex:1;min-width:0;border:1px solid #d5deec;border-radius:20px;padding:10px 14px;font-size:14px;outline:0;font-family:inherit;background:#f9fbfe;color:#1f2937}.lgc-f input:disabled{opacity:.6}.lgc-f input:focus{border-color:" + BLUE + ";background:#fff}",
     ".lgc-f button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:" + BLUE + ";cursor:pointer;display:flex;align-items:center;justify-content:center}.lgc-f button:hover{background:" + NAVY + "}",
     ".lgc-ft{text-align:center;font-size:11px;color:#9ca3af;padding:0 0 8px;background:#fff}",
     "@media (max-width:480px){.lgc-w{right:0;left:0;bottom:0;width:100%;max-width:none;height:88vh;max-height:none;border-radius:16px 16px 0 0}.lgc-b{right:14px;bottom:14px}.lgc-tip{right:84px;bottom:24px}.lgc-root.open .lgc-b{display:none}}",
@@ -139,22 +141,61 @@
     for (var n = 0; n < others.length && out.length < 4; n++) out.push(others[(Math.max(i, 0) + n) % others.length]);
     return current ? out.slice(0, 3) : FAQ;
   }
-  function botSay(item) {
+  function typing() {
     var ty = document.createElement("div"); ty.className = "lgc-r bot lgc-ty"; ty.innerHTML = "<span></span><span></span><span></span>";
-    m.appendChild(ty); scroll();
+    m.appendChild(ty); scroll(); return ty;
+  }
+  function plain(html) { return String(html).replace(/<br\s*\/?>/g, " ").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim(); }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function fmtAI(s) {
+    return esc(s).replace(/\*\*/g, "").replace(/\n+/g, "<br>").replace(/0904[ .]?933[ .]?148/g, "<a href='tel:" + PHONE + "'>" + PHONE_FMT + "</a>");
+  }
+  function pick3() { var out = []; for (var i = 0; i < 3; i++) out.push(FAQ[(rot + i) % FAQ.length]); rot = (rot + 3) % FAQ.length; return out; }
+  function setBusy(v) { busy = v; inp.disabled = v; if (!v && window.innerWidth > 480) inp.focus(); }
+  function botSay(item) {
+    var ty = typing();
     setTimeout(function () {
       m.removeChild(ty);
       add(item.a, "bot");
+      hist.push({ role: "assistant", content: plain(item.a) });
       if (item.cta) { var c = document.createElement("div"); c.innerHTML = CTA; m.appendChild(c.firstChild); }
       chips(suggest(FAQ.indexOf(item) > -1 ? item : null));
+      setBusy(false);
     }, 550);
   }
+  function askAI(text) {
+    setBusy(true);
+    var ty = typing(), done = false;
+    var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 16000);
+    function fail() {
+      if (done) return; done = true; clearTimeout(timer);
+      m.removeChild(ty); track("lgc_chat_message", { topic: "faq_fallback" });
+      botSay(answer(text));
+    }
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: hist.slice(-8) }), signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { if (!r.ok) throw new Error("http"); return r.json(); })
+      .then(function (d) {
+        if (done) return;
+        if (!d || !d.reply) throw new Error("empty");
+        done = true; clearTimeout(timer);
+        m.removeChild(ty);
+        add(fmtAI(d.reply), "bot");
+        hist.push({ role: "assistant", content: String(d.reply).slice(0, 500) });
+        track("lgc_chat_message", { topic: "ai" });
+        if (/0904|zalo|hotline|liên hệ/i.test(d.reply)) { var c = document.createElement("div"); c.innerHTML = CTA; m.appendChild(c.firstChild); }
+        chips(pick3());
+        setBusy(false);
+      })
+      .catch(fail);
+  }
   function ask(text, quick) {
+    if (busy) return;
     clearChips();
     add(text, "me", true);
-    var item = answer(text);
-    if (!quick) track("lgc_chat_message", { topic: item.q || item.topic });
-    botSay(item);
+    hist.push({ role: "user", content: text });
+    if (quick) { setBusy(true); botSay(answer(text)); return; }
+    askAI(text);
   }
 
   var opened = false;
@@ -176,7 +217,7 @@
   root.querySelector(".lgc-x").onclick = close;
   tip.onclick = function (e) { if (e.target.tagName === "I") { tip.classList.remove("s"); } else { open(); } };
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && w.classList.contains("o")) close(); });
-  f.onsubmit = function (e) { e.preventDefault(); var v = inp.value.trim(); if (!v) return; inp.value = ""; ask(v, false); };
+  f.onsubmit = function (e) { e.preventDefault(); if (busy) return; var v = inp.value.trim(); if (!v) return; inp.value = ""; ask(v, false); };
   root.addEventListener("click", function (e) {
     var a = e.target.closest ? e.target.closest("a") : null; if (!a) return;
     var h = a.getAttribute("href") || "";
