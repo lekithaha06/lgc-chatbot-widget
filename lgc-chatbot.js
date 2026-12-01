@@ -72,7 +72,7 @@
     ".lgc-w.o{display:flex;animation:lgcin .25s ease-out}",
     "@keyframes lgcin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}",
     ".lgc-h{background:linear-gradient(135deg," + NAVY + "," + BLUE + ");color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}",
-    ".lgc-av{width:42px;height:42px;border-radius:50%;background:#fff;color:" + NAVY + ";font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}",
+    ".lgc-av img{position:absolute;width:132px;height:47.5px;max-width:none;left:-43px;top:5px}.lgc-av{width:46px;height:46px;position:relative;overflow:hidden;border-radius:50%;background:#fff;color:" + NAVY + ";font-weight:800;display:flex;align-items:center;justify-content:center;flex:none;font-size:15px}",
     ".lgc-ht{flex:1;min-width:0}.lgc-ht strong{display:block;font-size:15px;line-height:1.2}",
     ".lgc-st{font-size:12px;opacity:.95;display:flex;align-items:center;gap:6px;margin-top:2px}.lgc-st:before{content:'';width:8px;height:8px;border-radius:50%;background:#9ca3af}.lgc-st.on:before{background:#22c55e}",
     ".lgc-x{background:rgba(255,255,255,.18);border:0;color:#fff;width:30px;height:30px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;flex:none}.lgc-x:hover{background:rgba(255,255,255,.32)}",
@@ -102,7 +102,7 @@
     "<button class='lgc-b pulse' aria-label='Mở chat hỗ trợ'>" + ICON_CHAT + "<span class='lgc-dot'></span></button>" +
     "<div class='lgc-tip'>Cần <b>báo giá nhanh</b>? Chat với Lê Gia Techco ngay<i>×</i></div>" +
     "<div class='lgc-w' role='dialog' aria-label='Chat hỗ trợ Lê Gia Techco'>" +
-      "<div class='lgc-h'><div class='lgc-av'>LG</div><div class='lgc-ht'><strong>Lê Gia Techco</strong><div class='lgc-st'></div></div><button class='lgc-x' aria-label='Đóng chat'>×</button></div>" +
+      "<div class='lgc-h'><div class='lgc-av'><img src='https://legiatechco.com/logo/2788/Logo.png' alt='Lê Gia Techco'></div><div class='lgc-ht'><strong>Lê Gia Techco</strong><div class='lgc-st'></div></div><button class='lgc-x' aria-label='Đóng chat'>×</button></div>" +
       "<div class='lgc-m' aria-live='polite'></div>" +
       "<form class='lgc-f'><input type='text' placeholder='Nhập câu hỏi của bạn...' maxlength='200' aria-label='Nhập câu hỏi'><button type='submit' aria-label='Gửi'>" + ICON_SEND + "</button></form>" +
       "<div class='lgc-ft'>Hotline " + PHONE_FMT + " · T2–T7, 7:30–17:30</div>" +
