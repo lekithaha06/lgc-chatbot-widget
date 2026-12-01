@@ -11,13 +11,13 @@
     { q: "Giao hàng toàn quốc", k: ["giao hang", "van chuyen", "ship", "toan quoc", "thoi gian giao", "nhan hang", "gui hang"],
       a: "Bên mình <b>giao hàng toàn quốc</b>. Thời gian và phí vận chuyển tuỳ theo địa chỉ nhận và sản phẩm, vui lòng cho biết địa chỉ khi liên hệ để được báo cụ thể." },
     { q: "Bảo hành", k: ["bao hanh", "doi tra", "loi", "hong", "sua chua", "hau mai"],
-      a: "Sản phẩm được bảo hành theo chính sách của từng hãng/từng dòng sản phẩm. Vui lòng liên hệ hotline <b>" + PHONE_FMT + "</b> để biết thời hạn bảo hành và điều kiện đổi trả của sản phẩm bạn quan tâm." },
+      a: "Sản phẩm được <b>bảo hành 12–36 tháng</b> tùy hãng và từng dòng sản phẩm. Vui lòng liên hệ hotline <b>" + PHONE_FMT + "</b> để biết thời hạn bảo hành và điều kiện đổi trả của sản phẩm bạn quan tâm." },
     { q: "Thanh toán", k: ["thanh toan", "chuyen khoan", "tien mat", "hoa don", "vat", "xuat hoa don", "cong no"],
       a: "Bên mình hỗ trợ thanh toán linh hoạt và có thể xuất hóa đơn cho doanh nghiệp. Chi tiết hình thức thanh toán, công nợ vui lòng trao đổi trực tiếp với nhân viên kinh doanh qua <b>" + PHONE_FMT + "</b>." },
     { q: "Tư vấn chọn sản phẩm", k: ["tu van", "chon", "phu hop", "thay the", "tuong duong", "bien tan", "plc", "hmi", "thuy luc", "may bom", "van cong nghiep", "thiet bi", "san pham"],
       a: "Bên mình cung cấp <b>biến tần, PLC, HMI, thiết bị thủy lực, máy bơm, van công nghiệp</b>. Bạn gửi mã sản phẩm đang dùng hoặc thông số cần thiết (điện áp, dòng điện, ứng dụng), kỹ thuật bên mình sẽ tư vấn model phù hợp hoặc tương đương." },
     { q: "Địa chỉ / Liên hệ", k: ["dia chi", "o dau", "lien he", "so dien thoai", "sdt", "hotline", "zalo", "email", "gio lam", "mo cua", "van phong"],
-      a: "<b>Công ty TNHH Thiết Bị Công Nghệ Lê Gia</b> (Lê Gia Techco)<br>Địa chỉ: 16A/11/2G Nguyễn Tuyển, P. Bình Trưng Tây, TP. Thủ Đức, TP. Hồ Chí Minh<br>Email: legiatechco.info@gmail.com<br>Hotline: <a href='tel:" + PHONE + "'>" + PHONE_FMT + "</a><br>Zalo: <a href='" + ZALO + "' target='_blank' rel='noopener'>Nhắn Zalo</a>" }
+      a: "<b>Công ty TNHH Thiết Bị Công Nghệ Lê Gia</b> (Lê Gia Techco)<br>Địa chỉ: 16A/11/2G Nguyễn Tuyển, P. Bình Trưng Tây, TP. Thủ Đức, TP. Hồ Chí Minh<br>Email: legiatechco.info@gmail.com<br>Giờ làm việc: Thứ 2 – Thứ 7, 7:30 – 17:30<br>Hotline: <a href='tel:" + PHONE + "'>" + PHONE_FMT + "</a><br>Zalo: <a href='" + ZALO + "' target='_blank' rel='noopener'>Nhắn Zalo</a>" }
   ];
   var FALLBACK = "Cảm ơn bạn. Câu hỏi này cần nhân viên hỗ trợ trực tiếp. Bạn vui lòng gọi <a href='tel:" + PHONE + "'><b>" + PHONE_FMT + "</b></a> hoặc <a href='" + ZALO + "' target='_blank' rel='noopener'>nhắn Zalo</a> để được tư vấn nhanh nhất.";
 
@@ -26,6 +26,7 @@
   }
   function answer(text) {
     var t = " " + norm(text) + " ", best = null, score = 0;
+    if (/^ ?(xin chao|chao|hello|hi|alo|helo)( |$)/.test(t) && t.trim().split(" ").length <= 4) return "Xin chào! Bạn cần hỗ trợ về báo giá, giao hàng, bảo hành hay tư vấn sản phẩm? Bạn có thể chọn nhanh các mục bên dưới hoặc nhập câu hỏi.";
     FAQ.forEach(function (f) {
       var s = 0;
       f.k.forEach(function (w) { if (t.indexOf(" " + w + " ") > -1 || (w.length > 4 && t.indexOf(w) > -1)) s += w.length; });
