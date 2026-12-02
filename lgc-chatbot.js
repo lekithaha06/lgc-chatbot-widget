@@ -1,4 +1,4 @@
-/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + email tuy chon + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + email tuy chon + nen anh + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -338,7 +338,41 @@
       renderFiles();
       if (msg) bad(msg); else err.style.display = "none";
     };
+    /* Nen anh (jpg/png lon) truoc khi gui de tai len nhanh tren mang cham */
+    function compressImage(file) {
+      return new Promise(function (resolve) {
+        var url = null;
+        try {
+          url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            try {
+              var sc = Math.min(1, 1600 / Math.max(img.width, img.height)), cw = Math.max(1, Math.round(img.width * sc)), ch = Math.max(1, Math.round(img.height * sc));
+              var cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
+              var cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch); cx.drawImage(img, 0, 0, cw, ch);
+              cv.toBlob(function (b) {
+                URL.revokeObjectURL(url);
+                if (!b || b.size >= file.size) return resolve(null);
+                var r = new FileReader();
+                r.onload = function () { var u = String(r.result), i = u.indexOf(","); resolve({ name: file.name.replace(/\.[^.]+$/, "").replace(/[\\\/:*?"<>|]/g, "_").slice(0, 110) + ".jpg", type: "image/jpeg", size: b.size, data: u.slice(i + 1) }); };
+                r.onerror = function () { resolve(null); };
+                r.readAsDataURL(b);
+              }, "image/jpeg", 0.82);
+            } catch (e) { if (url) URL.revokeObjectURL(url); resolve(null); }
+          };
+          img.onerror = function () { URL.revokeObjectURL(url); resolve(null); };
+          img.src = url;
+        } catch (e) { resolve(null); }
+      });
+    }
     function readFile(file) {
+      var e = ext(file.name);
+      if ((e === "jpg" || e === "jpeg" || e === "png") && file.size > 300 * 1024) {
+        return compressImage(file).then(function (c) { return c || readRaw(file); });
+      }
+      return readRaw(file);
+    }
+    function readRaw(file) {
       return new Promise(function (resolve, reject) {
         var r = new FileReader();
         r.onload = function () { var u = String(r.result), i = u.indexOf(","); resolve({ name: file.name.replace(/[\\\/:*?"<>|]/g, "_").slice(0, 120), type: file.type || "application/octet-stream", size: file.size, data: u.slice(i + 1) }); };
@@ -376,9 +410,9 @@
       if (!/^(\+?84|0)\d{8,10}$/.test(v.phone.replace(/[\s.\-]/g, ""))) return bad("Số điện thoại chưa đúng, vui lòng kiểm tra lại.");
       if (v.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v.email)) return bad("Email chưa đúng, vui lòng kiểm tra lại hoặc để trống.");
       if (!v.product) return bad("Vui lòng nhập ít nhất một sản phẩm hoặc đính kèm file danh sách.");
-      err.style.display = "none"; sb.disabled = true; sb.textContent = "Đang gửi...";
+      err.style.display = "none"; sb.disabled = true; sb.textContent = picked.length ? "Đang gửi... (file đính kèm có thể mất 1–2 phút)" : "Đang gửi...";
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, picked.length ? 60000 : 15000);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, picked.length ? 150000 : 15000);
       var generic = "Chưa gửi được yêu cầu. Bạn vui lòng thử lại hoặc gọi hotline " + PHONE_FMT + ".";
       Promise.all(picked.map(readFile))
         .then(function (files) {
