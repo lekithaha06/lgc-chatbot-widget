@@ -1,4 +1,4 @@
-/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + email tuy chon + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -238,6 +238,7 @@
       "<div class='tt'>Yêu cầu báo giá</div><div class='sub'>Nhân viên sẽ liên hệ lại để báo giá cho bạn.</div>" +
       "<label for='lgcq-n'>Họ tên *</label><input id='lgcq-n' name='name' type='text' maxlength='80' autocomplete='name'>" +
       "<label for='lgcq-p'>Số điện thoại *</label><input id='lgcq-p' name='phone' type='tel' inputmode='tel' maxlength='20' autocomplete='tel'>" +
+      "<label for='lgcq-e'>Email <span style='font-weight:400;color:#6b7280'>(không bắt buộc, để nhận báo giá qua email)</span></label><input id='lgcq-e' name='email' type='email' inputmode='email' maxlength='120' autocomplete='email'>" +
       "<label>Sản phẩm cần báo giá * <span style='font-weight:400;color:#6b7280'>(hoặc đính kèm file bên dưới)</span></label>" +
       "<div class='il'></div><button type='button' class='ib'>＋ Thêm mặt hàng</button>" +
       "<div class='fh'>Mỗi dòng gồm tên/mã, hãng và số lượng. Có thể dán cả danh sách từ Excel, hệ thống tự tách dòng.</div>" +
@@ -358,7 +359,7 @@
       e.preventDefault();
       if (g("website")) { if (d.parentNode) d.parentNode.removeChild(d); return; }
       var list = itemsData(), userNote = g("note");
-      var v = { name: g("name"), phone: g("phone"), product: "", qty: "", note: userNote, count: list.length };
+      var v = { name: g("name"), phone: g("phone"), email: g("email"), product: "", qty: "", note: userNote, count: list.length };
       var extraCsv = null;
       if (list.length === 1) { v.product = list[0].name; v.qty = list[0].qty; }
       else if (list.length > 1) {
@@ -373,6 +374,7 @@
       } else if (picked.length) v.product = "(Xem file đính kèm)";
       if (!v.name) return bad("Vui lòng nhập họ tên.");
       if (!/^(\+?84|0)\d{8,10}$/.test(v.phone.replace(/[\s.\-]/g, ""))) return bad("Số điện thoại chưa đúng, vui lòng kiểm tra lại.");
+      if (v.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(v.email)) return bad("Email chưa đúng, vui lòng kiểm tra lại hoặc để trống.");
       if (!v.product) return bad("Vui lòng nhập ít nhất một sản phẩm hoặc đính kèm file danh sách.");
       err.style.display = "none"; sb.disabled = true; sb.textContent = "Đang gửi...";
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
