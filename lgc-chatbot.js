@@ -1,4 +1,4 @@
-/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + email tuy chon + nen anh + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + email tuy chon + nen anh + toi uu mobile + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -159,7 +159,7 @@
     ".lgc-f input{flex:1;min-width:0;border:1px solid #d5deec;border-radius:20px;padding:10px 14px;font-size:14px;outline:0;font-family:inherit;background:#f9fbfe;color:#1f2937}.lgc-f input:disabled{opacity:.6}.lgc-f input:focus{border-color:" + BLUE + ";background:#fff}",
     ".lgc-f button{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:" + BLUE + ";cursor:pointer;display:flex;align-items:center;justify-content:center}.lgc-f button:hover{background:" + NAVY + "}",
     ".lgc-ft{text-align:center;font-size:11px;color:#9ca3af;padding:0 0 8px;background:#fff}",
-    "@media (max-width:480px){.lgc-w{right:0;left:0;bottom:0;width:100%;max-width:none;height:88vh;max-height:none;border-radius:16px 16px 0 0}.lgc-b{right:14px;bottom:14px}.lgc-tip{right:84px;bottom:24px}.lgc-root.open .lgc-b{display:none}.lgc-q input,.lgc-q textarea{font-size:16px}}",
+    "@media (max-width:480px){.lgc-w{right:0;left:0;bottom:0;width:100%;max-width:none;height:88vh;max-height:none;border-radius:16px 16px 0 0}.lgc-b{right:14px;bottom:14px}.lgc-tip{right:84px;bottom:24px}.lgc-root.open .lgc-b{display:none}.lgc-q input,.lgc-q textarea{font-size:16px}.lgc-q .ir button.rm{width:34px;height:34px}.lgc-q .ir .iq{width:72px}#myBtn{bottom:86px!important;right:18px!important}#contact_truottrai a{transform:scale(.78);transform-origin:left center;opacity:.92}}",
     "@media (prefers-reduced-motion:reduce){.lgc-root *{animation:none!important;transition:none!important}}"
   ].join("");
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
@@ -275,7 +275,7 @@
     function addRow(name, qty, focus) {
       if (rowCount() >= MAX_ITEMS) { bad("Tối đa " + MAX_ITEMS + " mặt hàng. Danh sách dài hơn, bạn vui lòng đính kèm file."); return null; }
       var row = document.createElement("div"); row.className = "ir";
-      var n = document.createElement("input"); n.type = "text"; n.className = "in"; n.maxLength = 200; n.placeholder = "Tên/mã, hãng (VD: Biến tần ABB ACS580)"; n.value = name || ""; n.setAttribute("aria-label", "Tên hoặc mã sản phẩm");
+      var n = document.createElement("input"); n.type = "text"; n.className = "in"; n.maxLength = 200; n.placeholder = "Tên/mã sản phẩm, hãng"; n.value = name || ""; n.setAttribute("aria-label", "Tên hoặc mã sản phẩm");
       var q = document.createElement("input"); q.type = "text"; q.className = "iq"; q.maxLength = 20; q.placeholder = "SL"; q.value = qty || ""; q.setAttribute("aria-label", "Số lượng");
       var x = document.createElement("button"); x.type = "button"; x.className = "rm"; x.textContent = "×"; x.setAttribute("aria-label", "Xóa dòng này");
       x.onclick = function () {
