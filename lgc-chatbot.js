@@ -1,4 +1,4 @@
-/* LGC Chatbot v4.2 (FAQ + AI + form bao gia co dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
+/* LGC Chatbot v4.3 (FAQ + AI + form bao gia nhieu mat hang + dinh kem file; FAQ du phong mo rong) - Le Gia Techco (legiatechco.com) */
 (function () {
   if (window.__lgcChat) return;
   window.__lgcChat = true;
@@ -12,6 +12,8 @@
   /* Dinh kem file trong form bao gia */
   var MAX_FILES = 3, MAX_FILE = 5 * 1024 * 1024, MAX_TOTAL = 8 * 1024 * 1024;
   var OK_EXT = ["xlsx", "xls", "csv", "pdf", "doc", "docx", "jpg", "jpeg", "png"];
+  /* Nhieu mat hang trong 1 yeu cau bao gia */
+  var MAX_ITEMS = 30;
 
   function track(name, params) {
     try { if (typeof window.gtag === "function") window.gtag("event", name, params || {}); } catch (e) {}
@@ -143,6 +145,9 @@
     ".lgc-q button{display:block;width:100%;margin-top:10px;border:0;border-radius:10px;background:" + BLUE + ";color:#fff;font-weight:600;font-size:14px;font-family:inherit;padding:10px;cursor:pointer}.lgc-q button:hover{background:" + NAVY + "}.lgc-q button:disabled{opacity:.6;cursor:default}",
     ".lgc-q .pv{font-size:11px;color:#9ca3af;text-align:center;margin-top:6px}",
     ".lgc-q button.fb{background:#f4f8ff;color:" + NAVY + ";border:1px dashed #9db4e0;margin-top:0;font-weight:600}.lgc-q button.fb:hover{background:#e6efff;color:" + NAVY + "}",
+    ".lgc-q button.ib{background:#f4f8ff;color:" + NAVY + ";border:1px dashed #9db4e0;margin-top:8px;font-weight:600}.lgc-q button.ib:hover{background:#e6efff;color:" + NAVY + "}",
+    ".lgc-q .ir{display:flex;align-items:center;gap:6px;margin-top:6px}.lgc-q .ir .in{flex:1;min-width:0}.lgc-q .ir .iq{flex:none;width:68px}",
+    ".lgc-q .ir button.rm{flex:none;width:28px;height:28px;margin:0;padding:0;border-radius:50%;background:#eef2f9;color:#374151;font-size:16px;line-height:1}.lgc-q .ir button.rm:hover{background:#fee2e2;color:#b91c1c}",
     ".lgc-q .fh{font-size:11px;color:#6b7280;margin-top:4px}",
     ".lgc-q .fl .fi{display:flex;align-items:center;gap:6px;margin-top:6px;padding:5px 6px 5px 10px;border:1px solid #d5deec;border-radius:10px;background:#fff;font-size:12px}",
     ".lgc-q .fl .fn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgc-q .fl .fs{flex:none;color:#6b7280}",
@@ -233,8 +238,9 @@
       "<div class='tt'>Yêu cầu báo giá</div><div class='sub'>Nhân viên sẽ liên hệ lại để báo giá cho bạn.</div>" +
       "<label for='lgcq-n'>Họ tên *</label><input id='lgcq-n' name='name' type='text' maxlength='80' autocomplete='name'>" +
       "<label for='lgcq-p'>Số điện thoại *</label><input id='lgcq-p' name='phone' type='tel' inputmode='tel' maxlength='20' autocomplete='tel'>" +
-      "<label for='lgcq-s'>Tên / mã sản phẩm, hãng * <span style='font-weight:400;color:#6b7280'>(hoặc đính kèm file bên dưới)</span></label><input id='lgcq-s' name='product' type='text' maxlength='200'>" +
-      "<label for='lgcq-q'>Số lượng</label><input id='lgcq-q' name='qty' type='text' maxlength='40' placeholder='VD: 2 cái'>" +
+      "<label>Sản phẩm cần báo giá * <span style='font-weight:400;color:#6b7280'>(hoặc đính kèm file bên dưới)</span></label>" +
+      "<div class='il'></div><button type='button' class='ib'>＋ Thêm mặt hàng</button>" +
+      "<div class='fh'>Mỗi dòng gồm tên/mã, hãng và số lượng. Có thể dán cả danh sách từ Excel, hệ thống tự tách dòng.</div>" +
       "<label for='lgcq-t'>Ghi chú (không bắt buộc)</label><textarea id='lgcq-t' name='note' maxlength='400'></textarea>" +
       "<label>Đính kèm danh sách vật tư (không bắt buộc)</label><button type='button' class='fb'>📎 Chọn file đính kèm</button>" +
       "<input class='fin' type='file' multiple accept='.xlsx,.xls,.csv,.pdf,.doc,.docx,.jpg,.jpeg,.png' style='display:none' tabindex='-1' aria-hidden='true'>" +
@@ -262,6 +268,60 @@
         row.appendChild(a); row.appendChild(b); row.appendChild(x); fl.appendChild(row);
       });
     }
+    /* ---- Danh sach mat hang ---- */
+    var il = d.querySelector(".il");
+    function rowCount() { return il.children.length; }
+    function addRow(name, qty, focus) {
+      if (rowCount() >= MAX_ITEMS) { bad("Tối đa " + MAX_ITEMS + " mặt hàng. Danh sách dài hơn, bạn vui lòng đính kèm file."); return null; }
+      var row = document.createElement("div"); row.className = "ir";
+      var n = document.createElement("input"); n.type = "text"; n.className = "in"; n.maxLength = 200; n.placeholder = "Tên/mã, hãng (VD: Biến tần ABB ACS580)"; n.value = name || ""; n.setAttribute("aria-label", "Tên hoặc mã sản phẩm");
+      var q = document.createElement("input"); q.type = "text"; q.className = "iq"; q.maxLength = 20; q.placeholder = "SL"; q.value = qty || ""; q.setAttribute("aria-label", "Số lượng");
+      var x = document.createElement("button"); x.type = "button"; x.className = "rm"; x.textContent = "×"; x.setAttribute("aria-label", "Xóa dòng này");
+      x.onclick = function () {
+        if (rowCount() <= 1) { n.value = ""; q.value = ""; return; }
+        il.removeChild(row);
+      };
+      n.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); if (n.value.trim()) addRow("", "", true); }
+      });
+      n.addEventListener("paste", function (e) {
+        var t = e.clipboardData ? e.clipboardData.getData("text") : "";
+        if (!t || !/[\r\n]/.test(t)) return;
+        var lines = t.split(/\r?\n/).filter(function (s) { return s.trim(); });
+        if (lines.length < 2) return;
+        e.preventDefault();
+        var cur = row;
+        lines.forEach(function (ln, i) {
+          var p = ln.split("\t"), nm = p[0].trim(), qy = (p[1] || "").trim();
+          if (i === 0 && !n.value.trim()) { n.value = nm.slice(0, 200); q.value = qy.slice(0, 20); return; }
+          var r = addRow(nm.slice(0, 200), qy.slice(0, 20), false);
+          if (r) { il.insertBefore(r, cur.nextSibling); cur = r; }
+        });
+      });
+      row.appendChild(n); row.appendChild(q); row.appendChild(x);
+      il.appendChild(row);
+      if (focus) n.focus();
+      return row;
+    }
+    function itemsData() {
+      var out = [];
+      for (var i = 0; i < il.children.length; i++) {
+        var ins = il.children[i].querySelectorAll("input"), nm = ins[0].value.trim(), qy = ins[1].value.trim();
+        if (nm) out.push({ name: nm, qty: qy });
+      }
+      return out;
+    }
+    function csvCell(s) { s = String(s == null ? "" : s); if (/^[=+\-@]/.test(s)) s = "'" + s; return "\"" + s.replace(/"/g, "\"\"") + "\""; }
+    function itemsCsv(list) {
+      var rows = ["STT,Tên / mã sản phẩm - hãng,Số lượng"];
+      list.forEach(function (it, i) { rows.push([i + 1, csvCell(it.name), csvCell(it.qty)].join(",")); });
+      var text = "﻿" + rows.join("\r\n");
+      var bin = unescape(encodeURIComponent(text));
+      return { name: "danh-sach-bao-gia.csv", type: "text/csv", size: bin.length, data: btoa(bin) };
+    }
+    addRow("", "", false);
+    d.querySelector(".ib").onclick = function () { addRow("", "", true); };
+
     d.querySelector(".fb").onclick = function () { fin.click(); };
     fin.onchange = function () {
       var list = fin.files ? Array.prototype.slice.call(fin.files) : [], msg = "";
@@ -289,25 +349,38 @@
     function fail(t) { bad(t); sb.disabled = false; sb.textContent = "Gửi yêu cầu"; }
     function sent(v) {
       if (d.parentNode) d.parentNode.removeChild(d);
-      add("✅ Đã gửi yêu cầu báo giá cho <b>" + esc(v.product) + "</b>" + (v.nfiles ? " (kèm " + v.nfiles + " file đính kèm)" : "") + ". Nhân viên Lê Gia Techco sẽ liên hệ bạn qua số <b>" + esc(v.phone) + "</b> trong giờ làm việc (T2–T7, 7:30–17:30). Cần gấp, bạn gọi hotline hoặc nhắn Zalo nhé.", "bot");
+      add("✅ Đã gửi yêu cầu báo giá cho <b>" + (v.count > 1 ? v.count + " mặt hàng" : esc(v.product)) + "</b>" + (v.nfiles ? " (kèm " + v.nfiles + " file đính kèm)" : "") + ". Nhân viên Lê Gia Techco sẽ liên hệ bạn qua số <b>" + esc(v.phone) + "</b> trong giờ làm việc (T2–T7, 7:30–17:30). Cần gấp, bạn gọi hotline hoặc nhắn Zalo nhé.", "bot");
       addCTA();
-      track("lgc_quote_submit", { files: v.nfiles || 0 });
+      track("lgc_quote_submit", { files: v.nfiles || 0, items: v.count || 0 });
       chips(pick3());
     }
     d.onsubmit = function (e) {
       e.preventDefault();
       if (g("website")) { if (d.parentNode) d.parentNode.removeChild(d); return; }
-      var v = { name: g("name"), phone: g("phone"), product: g("product"), qty: g("qty"), note: g("note") };
-      if (!v.product && picked.length) v.product = "(Xem file đính kèm)";
+      var list = itemsData(), userNote = g("note");
+      var v = { name: g("name"), phone: g("phone"), product: "", qty: "", note: userNote, count: list.length };
+      var extraCsv = null;
+      if (list.length === 1) { v.product = list[0].name; v.qty = list[0].qty; }
+      else if (list.length > 1) {
+        var names = list.map(function (x) { return x.name; }).join("; ");
+        v.product = list.length + " mặt hàng: " + names;
+        if (v.product.length > 200) v.product = v.product.slice(0, 197) + "...";
+        v.qty = "Xem danh sách";
+        var lines = list.map(function (x, i) { return (i + 1) + ". " + x.name + (x.qty ? " - SL: " + x.qty : ""); }).join("\n");
+        v.note = ((userNote ? userNote + "\n" : "") + "DANH SÁCH (" + list.length + " mục):\n" + lines).slice(0, 400);
+        v.items = list;
+        if (picked.length < MAX_FILES) extraCsv = itemsCsv(list);
+      } else if (picked.length) v.product = "(Xem file đính kèm)";
       if (!v.name) return bad("Vui lòng nhập họ tên.");
       if (!/^(\+?84|0)\d{8,10}$/.test(v.phone.replace(/[\s.\-]/g, ""))) return bad("Số điện thoại chưa đúng, vui lòng kiểm tra lại.");
-      if (!v.product) return bad("Vui lòng cho biết tên hoặc mã sản phẩm.");
+      if (!v.product) return bad("Vui lòng nhập ít nhất một sản phẩm hoặc đính kèm file danh sách.");
       err.style.display = "none"; sb.disabled = true; sb.textContent = "Đang gửi...";
       var ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, picked.length ? 60000 : 15000);
       var generic = "Chưa gửi được yêu cầu. Bạn vui lòng thử lại hoặc gọi hotline " + PHONE_FMT + ".";
       Promise.all(picked.map(readFile))
         .then(function (files) {
+          if (extraCsv) files.push(extraCsv);
           if (files.length) v.files = files;
           return fetch(QUOTE, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(v), signal: ctrl ? ctrl.signal : undefined });
         })
